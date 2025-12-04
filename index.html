@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pang Yuan Lim | Growth & Creative Director</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            950: '#020203', // Deepest Void
+                            900: '#050507', // Void black
+                            800: '#0F1115', // Rich charcoal
+                            700: '#1A1D23', // Surface
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    backgroundImage: {
+                        'gold-gradient': 'linear-gradient(135deg, #F3D286 0%, #C49238 100%)',
+                        'deep-nebula': 'radial-gradient(circle at 50% -20%, #1a2035 0%, #050507 60%)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* BASE STYLES */
+        body {
+            background-color: #050507;
+            color: #e2e8f0;
+            background-image: radial-gradient(circle at 50% 0%, #1e2538 0%, #050507 80%);
+            background-attachment: fixed;
+        }
+
+        /* UTILITIES */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            transition: all 0.4s ease;
+        }
+        .glass-card:hover {
+            border-color: rgba(197, 160, 89, 0.3);
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .text-gold {
+            background: linear-gradient(135deg, #F3D286 0%, #C5A059 50%, #E6C275 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn-gold {
+            background: linear-gradient(135deg, #E2B968 0%, #C49238 100%);
+            color: #050507;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-gold:hover {
+            box-shadow: 0 0 25px rgba(197, 160, 89, 0.3);
+            transform: translateY(-1px);
+        }
+
+        /* Typewriter Cursor */
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            background-color: #E2B968;
+            animation: blink 1s step-end infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+
+        /* Professional Masonry Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            grid-auto-rows: 300px;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .portfolio-grid {
+                grid-template-columns: repeat(3, 1fr);
+                grid-auto-rows: 280px;
+                gap: 2rem;
+            }
+        }
+        
+        /* Image Overlay */
+        .img-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.2) 50%, transparent 100%);
+        }
+
+        /* --- Custom Portfolio Overrides for Premium Effect --- */
+        .portfolio-grid .group {
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .portfolio-grid .group img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            /* no color or brightness filters; image always full-color */
+        }
+
+        /* Keep overlay constant (no hover darkening) */
+        .portfolio-grid .group .img-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0.25) 50%, transparent 100%);
+        }
+
+        /* View Full Image Indicator */
+        .view-full {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background: rgba(226, 185, 104, 0.9);
+            color: #050507;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-size: 0.875rem;
+            font-weight: 600;
+            z-index: 30;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .portfolio-grid .group:hover .view-full {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        /* Lightbox Modal Styles */
+        .lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 9999;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .lightbox.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 1;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 90vw;
+            max-height: 90vh;
+            margin: auto;
+            animation: zoomIn 0.3s ease;
+        }
+
+        @keyframes zoomIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .lightbox img {
+            max-width: 100%;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8);
+        }
+
+        .lightbox-close {
+            position: absolute;
+            top: -3rem;
+            right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 2.5rem;
+            height: 2.5rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+            line-height: 1;
+        }
+
+        .lightbox-close:hover {
+            background: rgba(226, 185, 104, 0.9);
+            color: #050507;
+            transform: rotate(90deg);
+        }
+
+        .lightbox-info {
+            position: absolute;
+            bottom: -4rem;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: white;
+        }
+
+        .lightbox-info h4 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .lightbox-info p {
+            font-size: 0.875rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .lightbox-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 3rem;
+            height: 3rem;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.5rem;
+        }
+
+        .lightbox-nav:hover {
+            background: rgba(226, 185, 104, 0.9);
+            color: #050507;
+        }
+
+        .lightbox-prev {
+            left: -4rem;
+        }
+
+        .lightbox-next {
+            right: -4rem;
+        }
+
+        @media (max-width: 768px) {
+            .lightbox-prev {
+                left: 1rem;
+            }
+
+            .lightbox-next {
+                right: 1rem;
+            }
+
+            .lightbox-close {
+                top: 1rem;
+                right: 1rem;
+            }
+
+            .lightbox-info {
+                bottom: 1rem;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-yellow-900 selection:text-white">
+
+    <nav class="fixed w-full z-50 border-b border-white/5 bg-dark-900/90 backdrop-blur-xl transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex justify-between items-center">
+            <a href="#" class="text-xl font-serif font-bold tracking-tight text-white hover:opacity-80 transition">
+                PYL<span class="text-gold text-2xl">.</span>
+            </a>
+            <div class="hidden md:flex gap-8 text-sm font-medium text-gray-400">
+                <a href="#pain-points" class="hover:text-white transition">Problems</a>
+                <a href="#services" class="hover:text-white transition">Solutions</a>
+                <a href="#portfolio" class="hover:text-white transition">Work</a>
+                <a href="#about" class="hover:text-white transition">About</a>
+            </div>
+            <a href="https://m.me/pangyuanlim" target="_blank" class="hidden md:inline-flex items-center justify-center px-6 py-2 text-sm font-semibold text-white border border-white/20 rounded-full hover:bg-white hover:text-black transition duration-300">
+                Contact Me
+            </a>
+        </div>
+    </nav>
+
+    <header class="relative pt-32 pb-24 lg:pt-56 lg:pb-32 overflow-hidden">
+        <div class="absolute inset-0 z-0 opacity-20">
+            <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop" class="w-full h-full object-cover" alt="Background Network">
+        </div>
+        <div class="absolute inset-0 z-0 bg-gradient-to-b from-dark-900 via-transparent to-dark-900"></div>
+        
+        <div class="max-w-5xl mx-auto px-6 text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium tracking-widest uppercase text-gray-400 mb-8">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                Accepting New Clients for Q1
+            </div>
+
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-serif font-bold text-white leading-[1.1] tracking-tight mb-8 drop-shadow-2xl">
+                I don't sell design.<br>
+                <span class="text-white/40">My design</span> 
+                <span id="typewriter" class="text-gold"></span><span class="cursor">&nbsp;</span>
+            </h1>
+
+            <p class="text-lg md:text-xl text-gray-300 max-w-2xl mx-auto leading-relaxed mb-10 font-light drop-shadow-md">
+                Premium funnels, automation, and creative assets for business owners who measure success in <span class="text-white font-medium">revenue</span>, not just likes.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="https://m.me/pangyuanlim" target="_blank" class="btn-gold px-8 py-4 rounded-lg font-bold text-base w-full sm:w-auto min-w-[200px] shadow-lg">
+                    Start a Project
+                </a>
+                <a href="#portfolio" class="px-8 py-4 rounded-lg font-medium text-white border border-white/10 hover:border-white/40 bg-white/5 hover:bg-white/10 transition w-full sm:w-auto text-center backdrop-blur-sm">
+                    View Work
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <section id="pain-points" class="py-24 relative border-t border-white/5 bg-black/40 backdrop-blur-sm">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-sm font-bold tracking-widest text-gold uppercase mb-2">The Reality</h2>
+                <h3 class="text-3xl md:text-4xl font-serif font-bold text-white">Why most businesses stay small</h3>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="p-8 rounded-2xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 hover:border-red-500/30 transition duration-500 group relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-5">
+                        <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=200&q=80" class="w-24 h-24 object-cover rounded-full grayscale" alt="Business Man">
+                    </div>
+                    <div class="text-4xl mb-6 group-hover:scale-110 transition duration-300">📉</div>
+                    <h4 class="text-xl font-bold text-white mb-3">The "Invisible" Brand</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed relative z-10">
+                        You offer a premium service, but your website looks like a template. High-ticket clients judge credibility in 0.05 seconds. If you look cheap, they assume you are cheap.
+                    </p>
+                </div>
+                <div class="p-8 rounded-2xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 hover:border-red-500/30 transition duration-500 group relative overflow-hidden">
+                    <div class="text-4xl mb-6 group-hover:scale-110 transition duration-300">💸</div>
+                    <h4 class="text-xl font-bold text-white mb-3">The Traffic Leak</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed relative z-10">
+                        You're getting traffic, but it's not converting. Without psychological triggers and a clear funnel strategy, 98% of your visitors leave without taking action.
+                    </p>
+                </div>
+                <div class="p-8 rounded-2xl bg-gradient-to-br from-white/5 to-transparent border border-white/5 hover:border-red-500/30 transition duration-500 group relative overflow-hidden">
+                    <div class="text-4xl mb-6 group-hover:scale-110 transition duration-300">⏳</div>
+                    <h4 class="text-xl font-bold text-white mb-3">Content Burnout</h4>
+                    <p class="text-gray-400 text-sm leading-relaxed relative z-10">
+                        You know you need to post social content and run ads, but creating assets manually takes hours. You're trapped working <i>in</i> the business, not <i>on</i> it.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="services" class="py-32 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="mb-20">
+                <h2 class="text-4xl md:text-5xl font-serif font-bold text-white mb-6">Built for Growth</h2>
+                <div class="h-1 w-20 bg-gradient-to-r from-yellow-600 to-transparent"></div>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="glass-card p-8 rounded-xl flex flex-col h-full">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-8 border border-white/10">
+                        <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Conversion Funnels</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-8 flex-grow">
+                        Landing pages designed psychologically to turn cold traffic into warm buyers. Includes copy, design, and automation.
+                    </p>
+                    <a href="https://m.me/pangyuanlim" target="_blank" class="text-xs font-bold text-gold uppercase tracking-widest hover:text-white transition mt-auto">Inquire Now -></a>
+                </div>
+
+                <div class="glass-card p-8 rounded-xl relative overflow-hidden bg-white/[0.04] border-white/20 flex flex-col h-full transform md:-translate-y-4">
+                    <div class="absolute top-0 right-0 bg-gold-gradient text-black text-[10px] font-bold px-3 py-1 uppercase">Most Popular</div>
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-8 border border-white/10">
+                        <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Website Overhaul</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-8 flex-grow">
+                        A complete visual rebranding. Dark mode aesthetics, modern typography, and motion that positions you as the market leader.
+                    </p>
+                    <a href="https://m.me/pangyuanlim" target="_blank" class="text-xs font-bold text-gold uppercase tracking-widest hover:text-white transition mt-auto">Start Redesign -></a>
+                </div>
+
+                <div class="glass-card p-8 rounded-xl flex flex-col h-full">
+                    <div class="w-12 h-12 rounded-full bg-white/5 flex items-center justify-center mb-8 border border-white/10">
+                        <svg class="w-5 h-5 text-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.384-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-3">Creative Content</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-8 flex-grow">
+                        Product posters, social carousels, and marketing videos generated at scale using AI workflows, keeping your feed active.
+                    </p>
+                    <a href="https://m.me/pangyuanlim" target="_blank" class="text-xs font-bold text-gold uppercase tracking-widest hover:text-white transition mt-auto">Automate Content -></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="portfolio" class="py-24 bg-black relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-16">
+                <div>
+                    <h2 class="text-sm font-bold tracking-widest text-gold uppercase mb-2">Selected Works</h2>
+                    <h3 class="text-3xl md:text-5xl font-serif font-bold text-white">Results, not just visuals.</h3>
+                </div>
+                <div class="mt-6 md:mt-0 flex gap-2">
+                    <button class="px-4 py-2 rounded-full border border-white/20 bg-white/10 text-white text-xs cursor-pointer hover:bg-white hover:text-black transition">All</button>
+                    <button class="px-4 py-2 rounded-full border border-white/10 text-gray-500 text-xs cursor-pointer hover:border-white transition">Websites</button>
+                </div>
+            </div>
+
+            <div class="portfolio-grid">
+                
+                <!-- Featured Large Item -->
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" style="grid-row: span 2;" data-image="images/premium-webinar-sample.jpg" data-category="Funnel System Design" data-title="Full-Stack Automation Webinar">
+                    <img src="images/premium-webinar-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="High-Ticket consulting webinar landing page: 'Scale Without The Chaos.'">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Funnel System Design</div>
+                        <h4 class="text-white text-xl font-serif">Full-Stack Automation Webinar</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <!-- Standard Items -->
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/premium-website-sample2.jpg" data-category="Website Overhaul" data-title="Command Your Market Brand">
+                    <img src="images/premium-website-sample2.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="Premium dark-mode website section with headline 'Command Your Market' for a consultant.">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Website Overhaul</div>
+                        <h4 class="text-white text-xl font-serif">Command Your Market Brand</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/high-conversion-funnel-sample.jpg" data-category="Funnel Strategy & Copy" data-title="Legacy System Deploy">
+                    <img src="images/high-conversion-funnel-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="Dark mode funnel featuring headline 'Build Your Legacy' and deployment architecture details.">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Funnel Strategy & Copy</div>
+                        <h4 class="text-white text-xl font-serif">Legacy System Deploy</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <!-- Tall Item -->
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" style="grid-row: span 2;" data-image="images/energy-drink-product-poster-sample.jpg" data-category="Product Promotion Graphics" data-title="E-commerce Sales Listing">
+                    <img src="images/energy-drink-product-poster-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="E-commerce listing images for energy drink showing ingredients and customer reviews.">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Product Promotion Graphics</div>
+                        <h4 class="text-white text-xl font-serif">E-commerce Sales Listing</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/premium-ig-content-sample.jpg" data-category="AI Creative Content" data-title="High-End Social Grid">
+                    <img src="images/premium-ig-content-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="9-grid Instagram post sample for a coach emphasizing luxury, motivation, and growth.">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">AI Creative Content</div>
+                        <h4 class="text-white text-xl font-serif">High-End Social Grid</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/product-poster-sample.jpg" data-category="Visual Authority & Branding" data-title="Minimalist Product Render">
+                    <img src="images/product-poster-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="Dark, moody promotional poster for 'Silence' headphones emphasizing light and shadow.">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Visual Authority & Branding</div>
+                        <h4 class="text-white text-xl font-serif">Minimalist Product Render</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/premium-website-sample.jpg" data-category="Website Design" data-title="Premium Website Experience">
+                    <img src="images/premium-website-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="Premium website design with modern dark theme">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Website Design</div>
+                        <h4 class="text-white text-xl font-serif">Premium Website Experience</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/premium-coaching-funnel.jpg" data-category="Coaching Funnel" data-title="Premium Coaching System">
+                    <img src="images/premium-coaching-funnel.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="Premium coaching funnel with conversion optimization">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Coaching Funnel</div>
+                        <h4 class="text-white text-xl font-serif">Premium Coaching System</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+                <div class="group relative bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-gold/50 transition duration-500" data-image="images/marketing-coaching-sample.jpg" data-category="Marketing Strategy" data-title="Coaching Marketing System">
+                    <img src="images/marketing-coaching-sample.jpg" 
+                         class="w-full h-full object-cover transform group-hover:scale-110 transition duration-700" 
+                         alt="Marketing coaching materials and strategy">
+                    <div class="absolute inset-0 img-overlay z-10 opacity-60 group-hover:opacity-90 transition"></div>
+                    <div class="absolute bottom-6 left-6 z-20">
+                        <div class="text-gold text-xs font-bold uppercase mb-1">Marketing Strategy</div>
+                        <h4 class="text-white text-xl font-serif">Coaching Marketing System</h4>
+                    </div>
+                    <div class="view-full">Click to View Full Image</div>
+                </div>
+
+            </div>
+            <div class="mt-12 text-center">
+                <a href="https://m.me/pangyuanlim" target="_blank" class="text-sm font-bold text-white uppercase tracking-widest border-b border-gold pb-1 hover:text-gold transition">View Full Portfolio -></a>
+            </div>
+        </div>
+    </section>
+
+    <section class="py-24 bg-white/[0.02] border-y border-white/5">
+        <div class="max-w-7xl mx-auto px-6">
+            <h2 class="text-center text-3xl font-serif font-bold text-white mb-16">Trusted by Founders</h2>
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="p-8 bg-dark-900 border border-white/5 rounded-2xl relative">
+                    <div class="text-gold text-lg mb-4">★★★★★</div>
+                    <p class="text-gray-400 text-sm italic mb-6 relative z-10">"Pang doesn't just design; he understands sales. Our new funnel increased conversion by 34% in the first week. The ROI was immediate."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=150&q=80" class="w-10 h-10 rounded-full object-cover" alt="Sarah">
+                        <div>
+                            <div class="text-white font-bold text-sm">Sarah Jenkins</div>
+                            <div class="text-gray-600 text-xs">CEO, Bloom eCommerce</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 bg-dark-900 border border-white/5 rounded-2xl">
+                    <div class="text-gold text-lg mb-4">★★★★★</div>
+                    <p class="text-gray-400 text-sm italic mb-6">"Finally, someone who can automate our social content. The posters look incredible and the n8n workflow saves us 10 hours a week."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=150&q=80" class="w-10 h-10 rounded-full object-cover" alt="David">
+                        <div>
+                            <div class="text-white font-bold text-sm">David Chen</div>
+                            <div class="text-gray-600 text-xs">Founder, TechFlow</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-8 bg-dark-900 border border-white/5 rounded-2xl">
+                    <div class="text-gold text-lg mb-4">★★★★★</div>
+                    <p class="text-gray-400 text-sm italic mb-6">"The premium dark theme gave my consulting business the authority it was missing. I'm closing higher-ticket clients now."</p>
+                    <div class="flex items-center gap-4">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=150&q=80" class="w-10 h-10 rounded-full object-cover" alt="Marcus">
+                        <div>
+                            <div class="text-white font-bold text-sm">Marcus O.</div>
+                            <div class="text-gray-600 text-xs">Business Coach</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about" class="py-24 relative overflow-hidden">
+        <div class="max-w-6xl mx-auto px-6 grid md:grid-cols-2 gap-16 items-center">
+            <div class="relative">
+                <div class="aspect-[4/5] rounded-lg overflow-hidden border border-white/10 transition duration-700">
+                    <img src="profile.jpg" class="w-full h-full object-cover" alt="Pang Yuan Lim">
+                </div>
+                <div class="absolute -bottom-6 -right-6 w-48 h-48 bg-gold-gradient opacity-20 blur-[60px] rounded-full"></div>
+            </div>
+            
+            <div>
+                <h2 class="text-sm font-bold tracking-widest text-gold uppercase mb-4">The Consultant</h2>
+                <h3 class="text-4xl md:text-5xl font-serif font-bold text-white mb-6">Pang Yuan Lim</h3>
+                <h4 class="text-xl text-gray-400 mb-8 font-light">Bridge between <span class="text-white">Design</span> and <span class="text-white">Revenue</span>.</h4>
+                <div class="space-y-6 text-gray-400 leading-relaxed text-sm">
+                    <p>
+                        Most designers care about pixels. I care about your profit margin. With a background in business growth and automation, I realized that pretty websites don't pay the bills—systems do.
+                    </p>
+                    <p>
+                        I help ambitious business owners stop playing small. Whether it's a high-converting funnel, a visually dominant brand, or an AI content system, my goal is simple: <strong>Make you the obvious choice in your market.</strong>
+                    </p>
+                </div>
+                <div class="mt-10">
+                    <a href="https://m.me/pangyuanlim" target="_blank" class="text-white border-b border-gold pb-1 hover:text-gold transition text-sm uppercase font-bold tracking-widest">Read My Philosophy -></a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="border-t border-white/10 bg-black pt-20 pb-12">
+        <div class="max-w-4xl mx-auto px-6 text-center">
+            <h2 class="text-3xl md:text-5xl font-serif font-bold text-white mb-8">Stop competing.<br>Start dominating.</h2>
+            <div class="flex flex-col items-center gap-6">
+                <a href="https://m.me/pangyuanlim" target="_blank" class="btn-gold px-10 py-5 rounded-full font-bold text-lg hover:scale-105 transition duration-300 shadow-[0_0_40px_rgba(197,160,89,0.2)]">
+                    Message me on Facebook
+                </a>
+                <p class="text-gray-500 text-sm">No forms. No waiting. Direct access.</p>
+            </div>
+            <div class="mt-20 pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between text-xs text-gray-600">
+                <span>&copy; 2025 Pang Yuan Lim.</span>
+                <div class="flex gap-4 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-white">Facebook</a>
+                    <a href="#" class="hover:text-white">LinkedIn</a>
+                    <a href="#" class="hover:text-white">Instagram</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <a href="https://m.me/pangyuanlim" target="_blank" class="fixed bottom-6 right-6 z-50 bg-white hover:bg-gold-gradient text-black w-14 h-14 rounded-full shadow-lg transition transform hover:scale-110 flex items-center justify-center group">
+        <svg class="w-6 h-6 group-hover:text-white transition" fill="currentColor" viewBox="0 0 24 24"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+    </a>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-content">
+            <button class="lightbox-close" id="lightbox-close" aria-label="Close lightbox">&times;</button>
+            <button class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous image">&#8249;</button>
+            <img id="lightbox-image" src="" alt="">
+            <button class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next image">&#8250;</button>
+            <div class="lightbox-info">
+                <p id="lightbox-category" class="text-gold text-xs font-bold uppercase mb-1"></p>
+                <h4 id="lightbox-title" class="text-white text-xl font-serif"></h4>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const words = ["sells.", "converts.", "scales.", "builds trust."];
+        let i = 0;
+        
+        function typeWriter() {
+            const heading = document.getElementById("typewriter");
+            const word = words[i];
+            let n = 0;
+            
+            const typeInterval = setInterval(() => {
+                heading.innerHTML = word.substring(0, n + 1);
+                n++;
+                if (n === word.length) {
+                    clearInterval(typeInterval);
+                    setTimeout(() => {
+                        const deleteInterval = setInterval(() => {
+                            heading.innerHTML = word.substring(0, n - 1);
+                            n--;
+                            if (n === 0) {
+                                clearInterval(deleteInterval);
+                                i = (i + 1) % words.length;
+                                typeWriter();
+                            }
+                        }, 50);
+                    }, 2000);
+                }
+            }, 100);
+        }
+        document.addEventListener('DOMContentLoaded', typeWriter);
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Lightbox Functionality
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightbox-image');
+        const lightboxCategory = document.getElementById('lightbox-category');
+        const lightboxTitle = document.getElementById('lightbox-title');
+        const lightboxClose = document.getElementById('lightbox-close');
+        const lightboxPrev = document.getElementById('lightbox-prev');
+        const lightboxNext = document.getElementById('lightbox-next');
+        
+        const portfolioItems = document.querySelectorAll('.portfolio-grid .group');
+        let currentIndex = 0;
+        let images = [];
+
+        // Collect all portfolio images
+        portfolioItems.forEach((item, index) => {
+            images.push({
+                src: item.getAttribute('data-image'),
+                category: item.getAttribute('data-category'),
+                title: item.getAttribute('data-title')
+            });
+
+            // Add click event to each portfolio item
+            item.addEventListener('click', () => {
+                openLightbox(index);
+            });
+        });
+
+        function openLightbox(index) {
+            currentIndex = index;
+            updateLightbox();
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = ''; // Restore scrolling
+        }
+
+        function updateLightbox() {
+            const currentImage = images[currentIndex];
+            lightboxImage.src = currentImage.src;
+            lightboxImage.alt = currentImage.title;
+            lightboxCategory.textContent = currentImage.category;
+            lightboxTitle.textContent = currentImage.title;
+        }
+
+        function nextImage() {
+            currentIndex = (currentIndex + 1) % images.length;
+            updateLightbox();
+        }
+
+        function prevImage() {
+            currentIndex = (currentIndex - 1 + images.length) % images.length;
+            updateLightbox();
+        }
+
+        // Event listeners
+        lightboxClose.addEventListener('click', closeLightbox);
+        lightboxNext.addEventListener('click', nextImage);
+        lightboxPrev.addEventListener('click', prevImage);
+
+        // Close on background click
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        // Keyboard navigation
+        document.addEventListener('keydown', (e) => {
+            if (!lightbox.classList.contains('active')) return;
+            
+            if (e.key === 'Escape') {
+                closeLightbox();
+            } else if (e.key === 'ArrowRight') {
+                nextImage();
+            } else if (e.key === 'ArrowLeft') {
+                prevImage();
+            }
+        });
+    </script>
+</body>
+</html>
+
